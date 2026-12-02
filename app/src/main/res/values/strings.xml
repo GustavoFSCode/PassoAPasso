@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Passo a Passo</string>
+    <string name="task_list_title">Lista de tarefas</string>
+    <string name="new_task_title">Nova tarefa</string>
+    <string name="pomodoro_title">Pomodoro</string>
+    <string name="summary_title">Resumo da sessão</string>
+    <string name="open_new_task">Nova tarefa</string>
+    <string name="open_pomodoro">Abrir Pomodoro</string>
+    <string name="open_summary">Abrir resumo</string>
+    <string name="go_back">Voltar</string>
+    <string name="back_to_tasks">Voltar às tarefas</string>
+</resources>
