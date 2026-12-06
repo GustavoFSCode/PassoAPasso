@@ -20,7 +20,12 @@ class PomodoroActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.preview_summary).setOnClickListener {
-            startActivity(Intent(this, SessionSummaryActivity::class.java))
+            // The preview uses the same extras and result as the future timer.
+            startActivity(
+                Intent(this, SessionSummaryActivity::class.java)
+                    .putExtras(intent)
+                    .addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
+            )
             finish()
         }
         findViewById<Button>(R.id.back_button).setOnClickListener { finish() }
