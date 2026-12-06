@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingBottom="12dp">
+
+    <LinearLayout android:id="@+id/task_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="80dp"
+        android:gravity="center_vertical" android:background="@drawable/study_card"
+        android:paddingEnd="16dp" android:paddingVertical="8dp">
+
+        <CheckBox android:id="@+id/task_checkbox" android:layout_width="48dp" android:layout_height="48dp"
+            android:gravity="center" android:paddingStart="12dp" />
+
+        <TextView android:id="@+id/task_title" style="@style/StudyText" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginEnd="8dp" />
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/start_focus" style="@style/StudyButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="12dp" android:text="@string/start_focus"
+            android:textSize="12sp" android:textColor="@color/study_blue"
+            app:backgroundTint="@color/study_chip" app:icon="@drawable/study_play"
+            app:iconTint="@color/study_blue" app:iconSize="16dp" app:iconGravity="textStart" />
+
+        <TextView android:id="@+id/completed_badge" style="@style/StudyText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:background="@drawable/study_green_pill" android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp" android:text="@string/completed"
+            android:textSize="12sp" android:textStyle="bold" android:textColor="@color/study_green"
+            android:visibility="gone" />
+    </LinearLayout>
+</FrameLayout>
