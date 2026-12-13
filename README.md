@@ -1,43 +1,109 @@
-# Passo a Passo
+<h1 align="center"> Passo a Passo </h1>
 
-![Passo a Passo prototype showing the task list, task creation, Pomodoro timer, and session summary](.github/banner-passo-a-passo-en-us.png)
+<p align="center">
+Plan a study task, start a Pomodoro timer, and see how many minutes you spent focusing. <br/>
+</p>
 
-Passo a Passo is an Android app for students who want to organize study tasks and focus on one task at a time. Team 5 is developing it for the Programming Fundamentals challenge at Escola Nova Era Tech.
+<p align="center">
+  <a href="https://github.com/GustavoFSCode/PassoAPasso/actions/workflows/android.yml"><img alt="Android CI on main" src="https://github.com/GustavoFSCode/PassoAPasso/actions/workflows/android.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-005BBB"></a>
+</p>
 
-## Planned study flow
+<br>
 
-1. Add a study task and select it from the task list.
-2. Start a Pomodoro cycle with 25 minutes of focus and a 5-minute break.
-3. Review the session summary and track completed tasks. Tasks and their completion status will be stored on the device.
+<p align="center">
+  <img alt="Passo a Passo showing the study task list, a 25-minute Pomodoro timer, and the session summary" src=".github/banner-passo-a-passo.png" width="100%">
+</p>
 
-## Project status
+## 🚀 Technologies
 
-The current Android build has four screens with starter XML layouts and navigation between them. The banner shows the Google Stitch prototype. Task creation, the working timer, the session results, and local storage are planned features.
+- Kotlin, Android SDK, XML layouts and Material Components
+- AndroidX ViewModel, RecyclerView, ListAdapter and DiffUtil
+- Room, SQLite, Kotlin Coroutines and Flow
+- Gradle, KSP, JUnit 4 and GitHub Actions
 
-| Screen | Activity | Layout |
-| --- | --- | --- |
-| Task list | `TaskListActivity` | [activity_task_list.xml](app/src/main/res/layout/activity_task_list.xml) |
-| New task | `NewTaskActivity` | [activity_new_task.xml](app/src/main/res/layout/activity_new_task.xml) |
-| Pomodoro | `PomodoroActivity` | [activity_pomodoro.xml](app/src/main/res/layout/activity_pomodoro.xml) |
-| Session summary | `SessionSummaryActivity` | [activity_session_summary.xml](app/src/main/res/layout/activity_session_summary.xml) |
+## 💻 Project
 
-## Run locally
+Team 5 built Passo a Passo for the Programming Fundamentals challenge at Escola Nova Era Tech. The app connects each focus session to a study task. The list shows how many tasks you have completed, while the session summary shows how much time you spent on the selected task.
 
-The project uses Kotlin, XML layouts, AndroidX AppCompat, Material Components, and the Gradle Wrapper. Each screen is an Activity, and the app uses Android Intents to move between screens.
+### Try a study session
 
-1. Clone the repository with `git clone https://github.com/GustavoFSCode/PassoAPasso.git`.
-2. Open the cloned folder in Android Studio and let Gradle sync. The build requires Android SDK 37. Install it from SDK Manager if Android Studio prompts you.
-3. Select an emulator or connected Android device running Android 7.0 (API 24) or later, then run the `app` configuration.
+The interface is in Brazilian Portuguese. Tap **Nova tarefa**, enter **Resolver lista de Cálculo**, and tap **Salvar**. Choose **Iniciar foco** next to the task, then tap **Iniciar** to start the timer.
 
-To build the debug APK and run lint from PowerShell:
+After 25 minutes of focus, the timer switches to a 5-minute break and starts another focus period automatically. Tap **Concluir** to mark the task complete and open the summary. For example, after 31 minutes of uninterrupted timer time, the summary shows **26 min de foco**. It counts whole focus minutes and excludes the break.
+
+### Features and applied concepts
+
+- Create tasks, check or uncheck them, and delete them immediately with the trash icon.
+- Keep tasks and completion status on the device with Room. The list observes changes through Flow and updates the progress bar.
+- Pause and resume the timer with **Pausar** and **Retomar**. The circular indicator tracks the current phase.
+- Start another session for the same task or return to the list from the summary.
+
+## ▶️ Running the project
+
+### Prerequisites
+
+- Android Studio with Android SDK Platform 37.0 (`platforms;android-37.0`)
+- JDK 25 for the Gradle daemon and the included Gradle 9.6.0 wrapper
+- An emulator or device running Android 7.0 (API 24) or later
+
+### Cloning the repository
+
+```bash
+git clone https://github.com/GustavoFSCode/PassoAPasso.git
+cd PassoAPasso
+```
+
+### Android Studio
+
+Open the repository folder, sync Gradle, select your device and run the **app** configuration.
+
+### Terminal
+
+With a device connected, run the following commands to build and install the debug APK. Open **Passo a Passo** from the device's app launcher after installation.
+
+**Windows PowerShell**
 
 ```powershell
-.\gradlew.bat :app:assembleDebug :app:lintDebug
+.\gradlew.bat :app:assembleDebug :app:installDebug
 ```
+
+**macOS or Linux**
+
+```bash
+bash ./gradlew :app:assembleDebug :app:installDebug
+```
+
+## 🧪 Tests and continuous integration
+
+The [Pomodoro tests](app/src/test/java/com/gustavofscode/passoapasso/PomodoroTimeTest.kt) cover second rounding, focus and break boundaries, and accumulated focus minutes. These JVM tests leave navigation, visual behavior and on-device persistence to emulator or device checks.
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest
+```
+
+```bash
+bash ./gradlew :app:testDebugUnitTest
+```
+
+Open `app/build/reports/tests/testDebugUnitTest/index.html` for local results. [Android CI](.github/workflows/android.yml) runs on pushes and pull requests to `main`, manual runs and version tags. Successful builds provide a demo APK and SHA-256 checksum. Pushing a new `v*` tag publishes the tested build to GitHub Releases.
+
+## 📦 Demo APK
+
+Download `PassoAPasso-demo.apk` and its `.sha256` file from [GitHub Releases](https://github.com/GustavoFSCode/PassoAPasso/releases). Compare the checksum with the output of `Get-FileHash .\PassoAPasso-demo.apk -Algorithm SHA256` in PowerShell or run `sha256sum -c PassoAPasso-demo.apk.sha256` on Linux.
+
+Open the APK on Android 7.0 or later and follow the installation prompts. This demo uses a debug signature. If a previous build used a different signing key, Android may require you to uninstall it first. **Uninstalling can erase your local tasks.**
 
 ## Contributing
 
-1. Choose a task with the team and update your local branch. Run `git switch main` and then `git pull --ff-only`.
-2. Create a branch for your change, for example `git switch -c feat/new-task-screen`.
-3. Run the app and check the screen or flow you changed. Record the changes with an English Conventional Commit, for example `feat: add task title validation`.
-4. Push your branch and open a pull request targeting `main`. Include what changed, how to test it, and a screenshot or short video for UI changes. Ask a teammate to review it before merging.
+Update `main` with `git pull --ff-only`, create a feature branch, and test the affected flow. Use English Conventional Commits such as `feat(tasks): add task editing`. Open a pull request against `main` with testing steps and screenshots for UI changes. Ask a teammate to review it.
+
+## 👤 Authors
+
+- [Gustavo Ferreira](https://github.com/GustavoFSCode) — project setup, task list, Pomodoro, session summary, integration and tests
+- [Gabriel](https://github.com/gabrielcustodio01) — Room setup, task entity and initial database operations
+- [Geriane](https://github.com/Geriane07) — original [task creation screen](https://github.com/Geriane07/NovaTarefa) and form validation
+
+## 📄 License
+
+Passo a Passo is available under the [MIT License](LICENSE). Dependencies retain their respective licenses.
