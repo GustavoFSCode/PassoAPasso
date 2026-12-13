@@ -13,4 +13,8 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     fun setCompleted(id: Long, completed: Boolean) {
         viewModelScope.launch { dao.setCompleted(id, completed) }
     }
+
+    fun delete(id: Long) {
+        viewModelScope.launch { dao.delete(id) }
+    }
 }

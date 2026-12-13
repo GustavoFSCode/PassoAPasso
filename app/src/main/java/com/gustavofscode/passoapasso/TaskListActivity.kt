@@ -39,7 +39,7 @@ class TaskListActivity : AppCompatActivity() {
         findViewById<Button>(R.id.new_task).setOnClickListener {
             startActivity(Intent(this, NewTaskActivity::class.java))
         }
-        val taskAdapter = StudyTaskAdapter(model::setCompleted) { task ->
+        val taskAdapter = StudyTaskAdapter(model::setCompleted, model::delete) { task ->
             startActivity(FocusSession.pomodoroIntent(this, task.id, task.title))
         }
         findViewById<RecyclerView>(R.id.task_recycler).apply {

@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.ListAdapter
 
 class StudyTaskAdapter(
     private val onCompletionChanged: (Long, Boolean) -> Unit,
+    private val onDelete: (Long) -> Unit,
     private val onStartFocus: (Task) -> Unit,
 ) : ListAdapter<Task, StudyTaskAdapter.TaskViewHolder>(object : DiffUtil.ItemCallback<Task>() {
     override fun areItemsTheSame(oldItem: Task, newItem: Task) = oldItem.id == newItem.id
@@ -30,12 +31,14 @@ class StudyTaskAdapter(
             holder.showCompletion(checked)
             onCompletionChanged(task.id, checked)
         }
+        holder.delete.setOnClickListener { onDelete(task.id) }
         holder.focus.setOnClickListener { onStartFocus(task) }
     }
 
     class TaskViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         private val card: View = view.findViewById(R.id.task_card)
         val checkbox: CheckBox = view.findViewById(R.id.task_checkbox)
+        val delete: View = view.findViewById(R.id.delete_task)
         val focus: View = view.findViewById(R.id.start_focus)
         private val title: TextView = view.findViewById(R.id.task_title)
         private val badge: View = view.findViewById(R.id.completed_badge)
@@ -44,6 +47,7 @@ class StudyTaskAdapter(
             checkbox.setOnCheckedChangeListener(null)
             checkbox.isChecked = task.isCompleted
             checkbox.contentDescription = task.title
+            delete.contentDescription = itemView.context.getString(R.string.delete_task, task.title)
             title.text = task.title
             showCompletion(task.isCompleted)
         }
