@@ -2,13 +2,28 @@ package com.gustavofscode.passoapasso
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.widget.Button
+import android.widget.TextView
+import android.widget.ProgressBar
+import androidx.appcompat.widget.Toolbar
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.util.Locale
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 
 class PomodoroActivity : AppCompatActivity() {
+    private var accumulated = 0L
+    private var startedAt = -1L
+    private val running get() = startedAt >= 0
+    private val focusMs = FocusSession.DEFAULT_FOCUS_MINUTES * 60_000L
+    private val cycleMs = focusMs + 5 * 60_000L
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pomodoro)
@@ -19,15 +34,73 @@ class PomodoroActivity : AppCompatActivity() {
             insets
         }
 
-        findViewById<Button>(R.id.preview_summary).setOnClickListener {
-            // The preview uses the same extras and result as the future timer.
-            startActivity(
-                Intent(this, SessionSummaryActivity::class.java)
-                    .putExtras(intent)
-                    .addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
-            )
-            finish()
+        accumulated = savedInstanceState?.getLong("elapsed") ?: 0L
+        startedAt = savedInstanceState?.getLong("started") ?: -1L
+        findViewById<Toolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+        findViewById<TextView>(R.id.topic).text = intent.getStringExtra(FocusSession.TASK_TITLE)
+        findViewById<Button>(R.id.start_timer).setOnClickListener { start() }
+        findViewById<Button>(R.id.resume_timer).setOnClickListener { start() }
+        findViewById<Button>(R.id.pause_timer).setOnClickListener {
+            accumulated = elapsed()
+            startedAt = -1L
+            render()
         }
-        findViewById<Button>(R.id.back_button).setOnClickListener { finish() }
+        findViewById<Button>(R.id.finish_session).setOnClickListener { complete() }
+        lifecycleScope.launch {
+            while (true) {
+                render()
+                delay(1000 - elapsed() % 1000)
+            }
+        }
+    }
+
+    private fun start() {
+        if (!running) startedAt = SystemClock.elapsedRealtime()
+        render()
+    }
+
+    private fun elapsed() = accumulated + if (running) SystemClock.elapsedRealtime() - startedAt else 0L
+
+    private fun render() {
+        val time = elapsed()
+        val position = time % cycleMs
+        val focus = position < focusMs
+        val duration = if (focus) focusMs else cycleMs - focusMs
+        val remaining = (if (focus) focusMs else cycleMs) - position
+        val seconds = (remaining + 999) / 1000
+        findViewById<TextView>(R.id.time_left).text =
+            String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
+        findViewById<ProgressBar>(R.id.ring).progress = (remaining * focusMs / duration).toInt()
+        findViewById<TextView>(R.id.phase).setText(if (focus) R.string.focus_mode else R.string.break_mode)
+        highlight(R.id.focus_label, focus)
+        highlight(R.id.break_label, !focus)
+        findViewById<Button>(R.id.start_timer).isEnabled = !running && time == 0L
+        findViewById<Button>(R.id.pause_timer).isEnabled = running
+        findViewById<Button>(R.id.resume_timer).isEnabled = !running && time > 0
+    }
+
+    private fun highlight(id: Int, active: Boolean) {
+        findViewById<TextView>(id).apply {
+            setBackgroundResource(if (active) R.drawable.study_blue_pill else 0)
+            setTextColor(ContextCompat.getColor(context, if (active) R.color.study_white else R.color.study_secondary))
+        }
+    }
+
+    private fun complete() {
+        val time = elapsed()
+        val focused = time / cycleMs * focusMs + minOf(time % cycleMs, focusMs)
+        startActivity(
+            Intent(this, SessionSummaryActivity::class.java)
+                .putExtras(intent)
+                .putExtra(FocusSession.FOCUS_MINUTES, (focused / 60_000).toInt())
+                .addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
+        )
+        finish()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong("elapsed", accumulated)
+        outState.putLong("started", startedAt)
     }
 }
