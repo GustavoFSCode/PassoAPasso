@@ -3,55 +3,39 @@ package com.gustavofscode.passoapasso
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 
 class NewTaskActivity : AppCompatActivity() {
-
-    private lateinit var edtTituloTarefa: EditText
-    private lateinit var btnSalvar: Button
-    private lateinit var btnVoltar: TextView
-    private lateinit var txtMensagem: TextView
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         setContentView(R.layout.activity_new_task)
 
-        // Localizando os elementos da tela
-        edtTituloTarefa = findViewById(R.id.edtTituloTarefa)
-        btnSalvar = findViewById(R.id.btnSalvar)
-        btnVoltar = findViewById(R.id.btnVoltar)
-        txtMensagem = findViewById(R.id.txtMensagem)
-
-        // Ação do botão voltar
-        btnVoltar.setOnClickListener {
-            finish()
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.screen_root)) { view, insets ->
+            val safeArea = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            view.updatePadding(left = safeArea.left, top = safeArea.top, right = safeArea.right, bottom = safeArea.bottom)
+            insets
         }
 
-        // Ação do botão salvar
-        btnSalvar.setOnClickListener {
-            salvarTarefa()
+        findViewById<Toolbar>(R.id.toolbar).setNavigationOnClickListener { finish() }
+        val input = findViewById<EditText>(R.id.task_input)
+        findViewById<Button>(R.id.save_task).setOnClickListener {
+            val title = input.text.toString().trim()
+            if (title.isEmpty()) {
+                input.error = getString(R.string.missing_title)
+                input.requestFocus()
+                return@setOnClickListener
+            }
+            saveTask(title)
+            input.text.clear()
         }
     }
 
-    private fun salvarTarefa() {
-
-        // Captura o texto digitado
-        val titulo = edtTituloTarefa.text.toString().trim()
-
-        // Verifica se o campo está vazio
-        if (titulo.isEmpty()) {
-
-            edtTituloTarefa.error =
-                "Digite um título para a tarefa."
-
-            edtTituloTarefa.requestFocus()
-
-            return
-        }
-
+    private fun saveTask(titulo: String) {
         // Acessa o armazenamento local
         val preferencias = getSharedPreferences(
             "PassoAPasso",
@@ -79,11 +63,8 @@ class NewTaskActivity : AppCompatActivity() {
         // Informa que deu certo
         Toast.makeText(
             this,
-            "Tarefa salva com sucesso!",
+            R.string.task_saved,
             Toast.LENGTH_SHORT
         ).show()
-
-        // Limpa o campo após salvar
-        edtTituloTarefa.text.clear()
     }
 }

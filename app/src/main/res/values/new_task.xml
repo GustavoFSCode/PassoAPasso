@@ -1,0 +1,8 @@
+<resources>
+    <string name="task_title_label">Título da tarefa</string>
+    <string name="task_hint">Ex. Ler capítulo 5 de Química</string>
+    <string name="task_help">A tarefa salva entra como pendente na sua lista e pode virar o tema de uma sessão Pomodoro.</string>
+    <string name="save_task">Salvar</string>
+    <string name="missing_title">Digite um título para a tarefa.</string>
+    <string name="task_saved">Tarefa salva com sucesso!</string>
+</resources>
