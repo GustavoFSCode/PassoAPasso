@@ -8,7 +8,10 @@ import android.widget.TextView
 import android.widget.ProgressBar
 import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.gustavofscode.passoapasso.data.local.AppDatabase
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -21,8 +24,6 @@ class PomodoroActivity : AppCompatActivity() {
     private var accumulated = 0L
     private var startedAt = -1L
     private val running get() = startedAt >= 0
-    private val focusMs = FocusSession.DEFAULT_FOCUS_MINUTES * 60_000L
-    private val cycleMs = focusMs + 5 * 60_000L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,11 +46,22 @@ class PomodoroActivity : AppCompatActivity() {
             startedAt = -1L
             render()
         }
-        findViewById<Button>(R.id.finish_session).setOnClickListener { complete() }
+        findViewById<Button>(R.id.finish_session).setOnClickListener {
+            it.isEnabled = false
+            val time = elapsed()
+            lifecycleScope.launch {
+                val id = intent.getLongExtra(FocusSession.TASK_ID, -1L)
+                AppDatabase.getInstance(applicationContext).taskDao().setCompleted(id, true)
+                complete(time)
+            }
+        }
+        render()
         lifecycleScope.launch {
-            while (true) {
-                render()
-                delay(1000 - elapsed() % 1000)
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    if (running) render()
+                    delay(1000 - elapsed() % 1000)
+                }
             }
         }
     }
@@ -63,14 +75,12 @@ class PomodoroActivity : AppCompatActivity() {
 
     private fun render() {
         val time = elapsed()
-        val position = time % cycleMs
-        val focus = position < focusMs
-        val duration = if (focus) focusMs else cycleMs - focusMs
-        val remaining = (if (focus) focusMs else cycleMs) - position
-        val seconds = (remaining + 999) / 1000
+        val timer = PomodoroTime(time)
+        val focus = timer.inFocus
+        val seconds = timer.secondsLeft
         findViewById<TextView>(R.id.time_left).text =
             String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60)
-        findViewById<ProgressBar>(R.id.ring).progress = (remaining * focusMs / duration).toInt()
+        findViewById<ProgressBar>(R.id.ring).progress = timer.progress
         findViewById<TextView>(R.id.phase).setText(if (focus) R.string.focus_mode else R.string.break_mode)
         highlight(R.id.focus_label, focus)
         highlight(R.id.break_label, !focus)
@@ -86,14 +96,11 @@ class PomodoroActivity : AppCompatActivity() {
         }
     }
 
-    private fun complete() {
-        val time = elapsed()
-        val focused = time / cycleMs * focusMs + minOf(time % cycleMs, focusMs)
+    private fun complete(time: Long) {
         startActivity(
             Intent(this, SessionSummaryActivity::class.java)
                 .putExtras(intent)
-                .putExtra(FocusSession.FOCUS_MINUTES, (focused / 60_000).toInt())
-                .addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT)
+                .putExtra(FocusSession.FOCUS_MINUTES, PomodoroTime(time).focusMinutes)
         )
         finish()
     }

@@ -72,7 +72,7 @@
                 <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/ring"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:max="1500000" app:indicatorSize="248dp"
+                    android:max="100" app:indicatorSize="248dp"
                     app:indicatorColor="@color/study_blue" app:trackColor="@color/study_border"
                     app:trackThickness="14dp" app:indicatorInset="0dp" />
                 <LinearLayout android:layout_gravity="center"

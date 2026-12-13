@@ -9,7 +9,7 @@ object FocusSession {
     const val FOCUS_MINUTES = "focus_minutes"
     const val DEFAULT_FOCUS_MINUTES = 25
 
-    fun pomodoroIntent(context: Context, taskId: Int, taskTitle: String): Intent =
+    fun pomodoroIntent(context: Context, taskId: Long, taskTitle: String): Intent =
         Intent(context, PomodoroActivity::class.java)
             .putExtra(TASK_ID, taskId)
             .putExtra(TASK_TITLE, taskTitle)

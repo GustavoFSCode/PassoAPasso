@@ -10,6 +10,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 
+import androidx.lifecycle.lifecycleScope
+import com.gustavofscode.passoapasso.data.local.AppDatabase
+import kotlinx.coroutines.launch
+import com.gustavofscode.passoapasso.data.local.Task
+
 class NewTaskActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,41 +35,12 @@ class NewTaskActivity : AppCompatActivity() {
                 input.requestFocus()
                 return@setOnClickListener
             }
-            saveTask(title)
-            input.text.clear()
+            it.isEnabled = false
+            lifecycleScope.launch {
+                AppDatabase.getInstance(applicationContext).taskDao().insert(Task(title))
+                Toast.makeText(applicationContext, R.string.task_saved, Toast.LENGTH_SHORT).show()
+                finish()
+            }
         }
-    }
-
-    private fun saveTask(titulo: String) {
-        // Acessa o armazenamento local
-        val preferencias = getSharedPreferences(
-            "PassoAPasso",
-            MODE_PRIVATE
-        )
-
-        // Recupera as tarefas já cadastradas
-        val tarefasSalvas = preferencias.getString(
-            "tarefas_pendentes",
-            ""
-        ) ?: ""
-
-        // Adiciona a nova tarefa
-        val novasTarefas = if (tarefasSalvas.isEmpty()) {
-            titulo
-        } else {
-            "$tarefasSalvas\n$titulo"
-        }
-
-        // Salva as tarefas
-        preferencias.edit()
-            .putString("tarefas_pendentes", novasTarefas)
-            .apply()
-
-        // Informa que deu certo
-        Toast.makeText(
-            this,
-            R.string.task_saved,
-            Toast.LENGTH_SHORT
-        ).show()
     }
 }

@@ -12,4 +12,7 @@ interface TaskDao {
 
     @Query("SELECT * FROM tasks ORDER BY id DESC")
     fun observeAll(): Flow<List<Task>>
+
+    @Query("UPDATE tasks SET isCompleted = :completed WHERE id = :id")
+    suspend fun setCompleted(id: Long, completed: Boolean)
 }

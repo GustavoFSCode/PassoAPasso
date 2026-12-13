@@ -8,24 +8,27 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 
+import com.gustavofscode.passoapasso.data.local.Task
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+
 class StudyTaskAdapter(
-    private val tasks: List<StudyTask>,
-    private val onCompletionChanged: () -> Unit,
-    private val onStartFocus: (StudyTask) -> Unit,
-) : RecyclerView.Adapter<StudyTaskAdapter.TaskViewHolder>() {
+    private val onCompletionChanged: (Long, Boolean) -> Unit,
+    private val onStartFocus: (Task) -> Unit,
+) : ListAdapter<Task, StudyTaskAdapter.TaskViewHolder>(object : DiffUtil.ItemCallback<Task>() {
+    override fun areItemsTheSame(oldItem: Task, newItem: Task) = oldItem.id == newItem.id
+    override fun areContentsTheSame(oldItem: Task, newItem: Task) = oldItem == newItem
+}) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder =
         TaskViewHolder(LayoutInflater.from(parent.context).inflate(R.layout.item_study_task, parent, false))
 
-    override fun getItemCount(): Int = tasks.size
-
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
-        val task = tasks[position]
+        val task = getItem(position)
         holder.bind(task)
         holder.checkbox.setOnCheckedChangeListener { _, checked ->
-            task.completed = checked
             holder.showCompletion(checked)
-            onCompletionChanged()
+            onCompletionChanged(task.id, checked)
         }
         holder.focus.setOnClickListener { onStartFocus(task) }
     }
@@ -37,12 +40,12 @@ class StudyTaskAdapter(
         private val title: TextView = view.findViewById(R.id.task_title)
         private val badge: View = view.findViewById(R.id.completed_badge)
 
-        fun bind(task: StudyTask) {
+        fun bind(task: Task) {
             checkbox.setOnCheckedChangeListener(null)
-            checkbox.isChecked = task.completed
+            checkbox.isChecked = task.isCompleted
             checkbox.contentDescription = task.title
             title.text = task.title
-            showCompletion(task.completed)
+            showCompletion(task.isCompleted)
         }
 
         fun showCompletion(completed: Boolean) {

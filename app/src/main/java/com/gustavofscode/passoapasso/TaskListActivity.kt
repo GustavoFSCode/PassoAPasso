@@ -7,7 +7,13 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
-import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.gustavofscode.passoapasso.data.local.Task
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.activity.viewModels
+import com.gustavofscode.passoapasso.ui.tasks.TaskViewModel
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -17,21 +23,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
 class TaskListActivity : AppCompatActivity() {
-    private val tasks = mutableListOf<StudyTask>()
-    private lateinit var taskAdapter: StudyTaskAdapter
+    private val model by viewModels<TaskViewModel>()
     private lateinit var progressHeader: View
-
-    private val focusSession = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK) {
-            val taskId = result.data?.getIntExtra(FocusSession.TASK_ID, -1)
-            val position = tasks.indexOfFirst { it.id == taskId }
-            if (position >= 0) {
-                tasks[position].completed = true
-                taskAdapter.notifyItemChanged(position)
-                updateProgress()
-            }
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,16 +39,8 @@ class TaskListActivity : AppCompatActivity() {
         findViewById<Button>(R.id.new_task).setOnClickListener {
             startActivity(Intent(this, NewTaskActivity::class.java))
         }
-        val completedIds = savedInstanceState?.getIntArray(COMPLETED_TASK_IDS) ?: intArrayOf(1)
-        tasks.addAll(
-            listOf(
-                StudyTask(1, getString(R.string.example_history), 1 in completedIds),
-                StudyTask(2, getString(R.string.example_calculus), 2 in completedIds),
-                StudyTask(3, getString(R.string.example_biology), 3 in completedIds),
-            )
-        )
-        taskAdapter = StudyTaskAdapter(tasks, ::updateProgress) { task ->
-            focusSession.launch(FocusSession.pomodoroIntent(this, task.id, task.title))
+        val taskAdapter = StudyTaskAdapter(model::setCompleted) { task ->
+            startActivity(FocusSession.pomodoroIntent(this, task.id, task.title))
         }
         findViewById<RecyclerView>(R.id.task_recycler).apply {
             layoutManager = LinearLayoutManager(this@TaskListActivity)
@@ -70,25 +55,23 @@ class TaskListActivity : AppCompatActivity() {
             }
             adapter = ConcatAdapter(progressAdapter, taskAdapter)
         }
-        updateProgress()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                model.tasks.collect { tasks ->
+                    taskAdapter.submitList(tasks)
+                    updateProgress(tasks)
+                }
+            }
+        }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putIntArray(COMPLETED_TASK_IDS, tasks.filter { it.completed }.map { it.id }.toIntArray())
-    }
-
-    private fun updateProgress() {
-        val completed = tasks.count { it.completed }
+    private fun updateProgress(tasks: List<Task>) {
+        val completed = tasks.count { it.isCompleted }
         progressHeader.findViewById<TextView>(R.id.task_progress_label).text =
             resources.getQuantityString(R.plurals.task_progress, tasks.size, completed, tasks.size)
         progressHeader.findViewById<ProgressBar>(R.id.task_progress).apply {
             max = tasks.size
             progress = completed
         }
-    }
-
-    private companion object {
-        const val COMPLETED_TASK_IDS = "completed_task_ids"
     }
 }
